@@ -1,0 +1,19 @@
+async function unduhPngNota() {
+  const target = document.getElementById('notaCard'); // sesuaikan id kartu nota
+  const canvas = await html2canvas(target, { scale: 2, useCORS: true });
+  const dataUrl = canvas.toDataURL('image/png');
+
+  // Tampilkan di modal / tab baru biar gampang disimpan di HP
+  const modalImg = document.getElementById('previewPngImg');
+  const modal = document.getElementById('previewPngModal');
+  if (modalImg && modal) {
+    modalImg.src = dataUrl;
+    modal.classList.remove('hidden');
+  }
+
+  // Tetap coba trigger download sebagai opsi tambahan
+  const a = document.createElement('a');
+  a.href = dataUrl;
+  a.download = `nota-${Date.now()}.png`;
+  a.click();
+}
