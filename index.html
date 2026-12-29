@@ -3,112 +3,157 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nota Kilat Bersih Laundry</title>
+  <title>Kilat Bersih Laundry — Nota Digital</title>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <style>
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0f172a;
-      color: #0f172a;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 20px;
-      gap: 14px;
-    }
-    #notaCard {
-      width: 100%;
-      max-width: 360px;
-      aspect-ratio: 4 / 5;
-      background: linear-gradient(135deg, #0d9488, #059669);
-      color: #fff;
-      border-radius: 20px;
-      padding: 24px;
-      box-sizing: border-box;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .btn {
-      width: 100%;
-      max-width: 360px;
-      padding: 12px 16px;
-      border: 0;
-      border-radius: 12px;
-      background: #10b981;
-      color: #fff;
-      font-weight: 700;
-      font-size: 15px;
-      cursor: pointer;
-    }
-    #previewPngModal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      z-index: 999;
-      padding: 16px;
-      align-items: center;
-      justify-content: center;
-    }
-    .modal-box {
-      background: #fff;
-      color: #0f172a;
-      padding: 14px;
-      border-radius: 14px;
-      max-width: 380px;
-      width: 100%;
-      text-align: center;
-    }
-    .modal-box img {
-      width: 100%;
-      border-radius: 10px;
-      display: block;
-      margin: 10px 0;
-    }
+    :root { --bg:#0f172a; --card:#1e293b; --accent:#059669; --accent2:#10b981; --text:#f8fafc; --muted:#94a3b8; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+    body { margin:0; padding:16px; background:var(--bg); color:var(--text); }
+    .wrap { max-width:520px; margin:0 auto; display:grid; gap:14px; }
+    .panel { background:var(--card); border-radius:14px; padding:14px; display:grid; gap:10px; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    label { font-size:12px; color:var(--muted); display:grid; gap:4px; }
+    input, select { width:100%; padding:10px; border-radius:10px; border:1px solid #334155; background:#0f172a; color:var(--text); font-size:14px; }
+    .nota { background:linear-gradient(160deg,#059669,#047857); border-radius:18px; padding:22px; color:#fff; display:grid; gap:14px; }
+    .tag { font-size:11px; letter-spacing:1.5px; opacity:.9; }
+    .brand { font-size:24px; font-weight:800; margin:0; }
+    .box { background:rgba(255,255,255,.16); border-radius:14px; padding:14px; display:grid; gap:6px; }
+    .total { font-size:22px; font-weight:800; }
+    .meta { font-size:13px; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; opacity:.95; }
+    .foot { font-size:12px; opacity:.92; text-align:center; }
+    .actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    button { border:0; border-radius:12px; padding:12px; font-weight:700; font-size:14px; cursor:pointer; color:#fff; background:var(--accent); }
+    button.sec { background:#334155; }
+    button.full { grid-column:1 / -1; background:var(--accent2); color:#052e16; }
+    #previewBox { display:none; background:var(--card); border-radius:14px; padding:12px; gap:8px; text-align:center; }
+    #previewBox img { max-width:100%; border-radius:12px; }
+    .hint { font-size:12px; color:var(--muted); margin:0; }
   </style>
 </head>
 <body>
-  <div id="notaCard">
-    <div>
-      <div style="font-size:12px;opacity:.9;">NOTA DIGITAL</div>
-      <h2 style="margin:4px 0 0;">Kilat Bersih Laundry</h2>
+  <div class="wrap">
+    <div class="panel">
+      <div class="grid2">
+        <label>No. Nota <input id="noNota" value="KBL-001" /></label>
+        <label>Status
+          <select id="status">
+            <option value="LUNAS">LUNAS</option>
+            <option value="BELUM LUNAS">BELUM LUNAS</option>
+          </select>
+        </label>
+      </div>
+      <div class="grid2">
+        <label>Nama Pelanggan <input id="nama" placeholder="Opsional" /></label>
+        <label>No. WA (628...) <input id="wa" placeholder="628123456789" /></label>
+      </div>
+      <div class="grid2">
+        <label>Paket
+          <select id="paket">
+            <option value="Cuci Komplit">Cuci Komplit</option>
+            <option value="Cuci Lipat">Cuci Lipat</option>
+            <option value="Setrika Saja">Setrika Saja</option>
+          </select>
+        </label>
+        <label>Tarif / kg (Rp) <input id="tarif" type="number" value="10000" min="0" step="500" /></label>
+      </div>
+      <label>Berat (kg) <input id="berat" type="number" value="3.5" min="0" step="0.1" /></label>
     </div>
-    <div style="background:rgba(255,255,255,.16);padding:14px;border-radius:12px;">
-      <div>Paket: Cuci Komplit</div>
-      <div>Berat: 3,5 kg</div>
-      <div style="font-size:20px;font-weight:700;margin-top:6px;">Total: Rp 35.000</div>
+
+    <div id="notaCard" class="nota">
+      <div>
+        <div class="tag">NOTA DIGITAL</div>
+        <h1 class="brand">Kilat Bersih Laundry</h1>
+      </div>
+      <div class="meta">
+        <span id="outNota">No: KBL-001</span>
+        <span id="outNama">Pelanggan: Umum</span>
+        <span id="outStatus">LUNAS</span>
+      </div>
+      <div class="box">
+        <div id="outPaket">Paket: Cuci Komplit</div>
+        <div id="outBerat">Berat: 3,5 kg</div>
+        <div id="outTotal" class="total">Total: Rp 35.000</div>
+      </div>
+      <div class="foot">Terima kasih sudah mempercayakan cucian Anda.</div>
     </div>
-    <div style="font-size:12px;opacity:.9;">Terima kasih sudah mempercayakan cucian Anda.</div>
-  </div>
 
-  <button class="btn" type="button" onclick="unduhPngNota()">Unduh PNG Nota</button>
+    <div class="actions">
+      <button class="full" onclick="handlePng()">Share / Simpan PNG Nota</button>
+      <button onclick="handlePdf()">Unduh PDF</button>
+      <button class="sec" onclick="handleWa()">Kirim WA</button>
+    </div>
 
-  <div id="previewPngModal">
-    <div class="modal-box">
-      <div style="font-weight:700;">Tekan lama gambar untuk simpan ke Galeri</div>
-      <img id="previewPngImg" alt="Preview Nota" />
-      <button class="btn" type="button" onclick="document.getElementById('previewPngModal').style.display='none'">Tutup</button>
+    <div id="previewBox">
+      <p class="hint">Tekan lama gambar di bawah untuk simpan ke Galeri/Foto:</p>
+      <img id="previewImg" alt="Preview Nota" />
     </div>
   </div>
 
   <script>
-    async function unduhPngNota() {
-      const target = document.getElementById('notaCard');
-      if (!target || typeof html2canvas === 'undefined') return;
+    const $ = (id) => document.getElementById(id);
+    const fmtRp = (n) => "Rp " + Math.round(n).toLocaleString("id-ID");
 
-      const canvas = await html2canvas(target, { scale: 2, useCORS: true });
-      const dataUrl = canvas.toDataURL('image/png');
+    function render() {
+      const berat = parseFloat($("berat").value) || 0;
+      const tarif = parseFloat($("tarif").value) || 0;
+      const total = berat * tarif;
+      $("outNota").textContent = "No: " + ($("noNota").value.trim() || "-");
+      $("outNama").textContent = "Pelanggan: " + ($("nama").value.trim() || "Umum");
+      $("outStatus").textContent = $("status").value;
+      $("outPaket").textContent = "Paket: " + $("paket").value;
+      $("outBerat").textContent = "Berat: " + berat.toLocaleString("id-ID") + " kg";
+      $("outTotal").textContent = "Total: " + fmtRp(total);
+      return { berat, total };
+    }
+    ["noNota","status","nama","wa","paket","tarif","berat"].forEach((id) => $(id).addEventListener("input", render));
+    render();
 
-      const modal = document.getElementById('previewPngModal');
-      const modalImg = document.getElementById('previewPngImg');
-      if (modal && modalImg) {
-        modalImg.src = dataUrl;
-        modal.style.display = 'flex';
-      }
+    async function makeCanvas() {
+      return html2canvas($("notaCard"), { scale: 2, backgroundColor: null, useCORS: true });
+    }
+
+    async function handlePng() {
+      const canvas = await makeCanvas();
+      const dataUrl = canvas.toDataURL("image/png");
+      $("previewImg").src = dataUrl;
+      $("previewBox").style.display = "grid";
+
+      canvas.toBlob(async (blob) => {
+        if (!blob) return;
+        const file = new File([blob], "nota-kilat-bersih.png", { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file], title: "Nota Kilat Bersih Laundry" }); return; } catch (_) {}
+        }
+        const a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = "nota-kilat-bersih.png";
+        a.click();
+      }, "image/png");
+    }
+
+    async function handlePdf() {
+      const canvas = await makeCanvas();
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: "portrait", unit: "px", format: [canvas.width / 2, canvas.height / 2] });
+      pdf.addImage(canvas.toDataURL("image/png"), "PNG", 0, 0, canvas.width / 2, canvas.height / 2);
+      pdf.save("nota-kilat-bersih.pdf");
+    }
+
+    function handleWa() {
+      const { total } = render();
+      const no = $("wa").value.replace(/\D/g, "");
+      const text = encodeURIComponent(
+        `Nota Kilat Bersih Laundry (${$("noNota").value})\n` +
+        `Paket: ${$("paket").value}\n` +
+        `Berat: ${$("berat").value} kg\n` +
+        `Total: ${fmtRp(total)} (${$("status").value})\n` +
+        `Link: ${location.href.split("?")[0]}`
+      );
+      window.open(no ? `https://wa.me/${no}?text=${text}` : `https://wa.me/?text=${text}`, "_blank");
     }
   </script>
 </body>
 </html>
+
 
